@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Todo App</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Heroicons CDN -->
+  <script src="https://unpkg.com/feather-icons"></script>
+</head>
+
+<body class="bg-gradient-to-r from-indigo-100 via-purple-100 to-pink-100 min-h-screen flex items-center justify-center">
+
+  <div class="w-full max-w-2xl bg-white rounded-2xl shadow-2xl p-8">
+
+    <!-- Header -->
+    <h1 class="text-3xl font-extrabold text-center text-indigo-600 mb-6 flex items-center justify-center gap-2">
+      🚀  Todo App
+    </h1>
+
+    <!-- FORM -->
+    <form action="/create" method="POST" class="flex gap-3 mb-6">
+      <input type="text" required name="title" placeholder="Enter title"
+        class="flex-1 p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-400">
+
+      <input type="text" required name="desc" placeholder="Enter description"
+        class="flex-1 p-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-400">
+
+      <button
+        class="px-6 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition flex items-center gap-2">
+        <i data-feather="plus"></i> Add
+      </button>
+    </form>
+
+    <!-- TODO LIST -->
+    <ul class="space-y-4">
+
+      <% todos.forEach(todo=> { %>
+        <li
+          class="flex justify-between items-center bg-gradient-to-r from-gray-50 to-gray-100 p-4 rounded-lg shadow hover:shadow-md transition">
+
+          <!-- Todo Text -->
+          <div>
+            <h2 class="text-lg font-semibold <%= todo.completed ? 'line-through text-gray-400' : 'text-gray-800' %>">
+              <%= todo.title %>
+            </h2>
+            <p class="text-sm text-gray-500">
+              <%= todo.desc %>
+            </p>
+          </div>
+
+          <!-- Actions -->
+        <div class="flex gap-2">
+
+  <!-- TOGGLE COMPLETE -->
+  <button onclick="toggleTodo('<%= todo._id %>', this)" 
+    class="flex items-center gap-1 px-3 py-2 rounded-lg bg-gradient-to-r from-emerald-500 to-teal-600 text-white text-sm font-semibold shadow hover:from-emerald-600 hover:to-teal-700 transition">
+    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+    </svg>
+    Done
+  </button>
+
+  <!-- EDIT -->
+  <a href="/edit/<%= todo._id %>" 
+    class="flex items-center gap-1 px-3 py-2 rounded-lg bg-gradient-to-r from-sky-500 to-indigo-600 text-white text-sm font-semibold shadow hover:from-sky-600 hover:to-indigo-700 transition">
+    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 4h2m-1 0v16m-7-7h14" />
+    </svg>
+    Edit
+  </a>
+
+  <!-- DELETE -->
+  <button onclick="deleteTodo('<%= todo._id %>', this)" 
+    class="flex items-center gap-1 px-3 py-2 rounded-lg bg-gradient-to-r from-rose-500 to-pink-600 text-white text-sm font-semibold shadow hover:from-rose-600 hover:to-pink-700 transition">
+    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-1 12a2 2 0 01-2 2H8a2 2 0 01-2-2L5 7m5 4v6m4-6v6M9 7h6m2 0H7m5-4v4" />
+    </svg>
+    Delete
+  </button>
+
+</div>
+
+        </li>
+        <% }) %>
+
+    </ul>
+
+  </div>
+
+  <script>
+    feather.replace();
+
+    async function toggleTodo(id, btn) {
+      const res = await fetch(`/toggle/${id}`, { method: 'POST' });
+      const data = await res.json();
+
+      const title = btn.closest('li').querySelector('h2');
+      if (data.completed) {
+        title.classList.add('line-through', 'text-gray-400');
+        btn.innerHTML='undone'
+
+      } else {
+        title.classList.remove('line-through', 'text-gray-400');
+                btn.innerHTML='done'
+
+      }
+    }
+
+
+
+
+    async function deleteTodo(id, btn) {
+      const res = await fetch(`/delete/${id}`, {
+        method: 'DELETE'
+      });
+
+      const data = await res.json();
+
+      if (data.success) {
+        // li element ko remove karo
+        const li = btn.closest('li');
+        li.remove();
+      } else {
+        alert("Error deleting todo: " + data.error);
+      }
+    }
+  </script>
+
+</body>
+
+</html>
